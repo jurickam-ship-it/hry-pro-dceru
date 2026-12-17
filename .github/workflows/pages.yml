@@ -1,0 +1,39 @@
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "index.html"
+      - "assets/**"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - name: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp dist-pages/index.html index.html
+          rm -rf assets
+          mkdir -p assets
+          cp dist-pages/assets/* assets/
+          git add index.html assets
+          if git diff --cached --quiet; then
+            echo "web beze zmeny"
+          else
+            git commit -m "Aktualizuj hry na GitHub Pages"
+            git push
+          fi
